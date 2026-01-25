@@ -23,3 +23,8 @@ A React Native mentor matching app built with Expo and TypeScript adn Claude.
 3. Press `i` to open in the iOS simulator
 
 4. Press `r` to reload the app if needed
+
+
+https://github.com/user-attachments/assets/58d8cbce-e5c6-491d-8a10-20ac07c08e91
+
+
