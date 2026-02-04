@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Mentor } from '../types/mentor';
 import { colors } from '../theme/colors';
+import { AudioPlayer } from '../components/AudioPlayer';
 
 const samProfileImage = require('../assets/images/sam.png');
 const backgroundImage1 = require('../assets/images/background-image-1.png');
@@ -37,7 +38,6 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
   onFindNewMatch,
   onBack,
 }) => {
-  const [isPlaying, setIsPlaying] = useState(false);
   const insets = useSafeAreaInsets();
   const contentOpacity = useRef(new Animated.Value(0)).current;
 
@@ -53,40 +53,6 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
 
     return () => clearTimeout(timer);
   }, []);
-
-  const renderAudioPlayer = () => (
-    <View style={styles.card}>
-      <Text style={styles.sectionTitle}>Why i became a mentor...</Text>
-      <View style={styles.audioPlayer}>
-        <TouchableOpacity
-          style={styles.playButton}
-          onPress={() => setIsPlaying(!isPlaying)}
-        >
-          <Ionicons
-            name={isPlaying ? 'pause' : 'play'}
-            size={20}
-            color={colors.white}
-          />
-        </TouchableOpacity>
-        <View style={styles.waveformContainer}>
-          {/* Simplified waveform visualization */}
-          {Array.from({ length: 40 }).map((_, index) => (
-            <View
-              key={index}
-              style={[
-                styles.waveformBar,
-                {
-                  height: Math.random() * 20 + 5,
-                  backgroundColor: index < 15 ? colors.primary : colors.primaryLight,
-                },
-              ]}
-            />
-          ))}
-        </View>
-        <Text style={styles.audioDuration}>{mentor.audioIntro.duration}</Text>
-      </View>
-    </View>
-  );
 
   const renderSharedTraits = () => (
     <View style={styles.card}>
@@ -228,7 +194,11 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
 
         {/* Content Sections - fade in after delay */}
         <Animated.View style={{ opacity: contentOpacity }}>
-          {renderAudioPlayer()}
+          <AudioPlayer
+            title="Why i became a mentor..."
+            duration={mentor.audioIntro.duration}
+            uri={mentor.audioIntro.uri}
+          />
           {renderSharedTraits()}
           {renderWorkingOn()}
           {renderTalkAbout()}
@@ -342,36 +312,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.text.primary,
     marginBottom: 12,
-  },
-  // Audio Player Styles
-  audioPlayer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  playButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  waveformContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 30,
-  },
-  waveformBar: {
-    width: 3,
-    borderRadius: 2,
-    marginRight: 2,
-  },
-  audioDuration: {
-    fontSize: 14,
-    color: colors.text.secondary,
-    marginLeft: 12,
   },
   // Shared Traits Styles
   traitRow: {
