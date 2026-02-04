@@ -130,7 +130,10 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
     <View style={styles.findNewMatchContainer}>
       <Text style={styles.notRightMatchText}>Not the right match?</Text>
       <Text style={styles.findSomeoneText}>We can find someone new</Text>
-      <TouchableOpacity onPress={onFindNewMatch}>
+      <TouchableOpacity
+        style={styles.findNewMatchButton}
+        onPress={onFindNewMatch}
+      >
         <Text style={styles.findNewMatchLink}>Find new match</Text>
       </TouchableOpacity>
     </View>
@@ -191,7 +194,10 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
       </ScrollView>
 
       {/* Bottom Gradient and Continue Button - fade in after delay */}
-      <Animated.View style={[styles.bottomWrapper, { opacity: contentOpacity, paddingBottom: insets.bottom + 16 }]}>
+      <Animated.View
+        style={[styles.bottomWrapper, { opacity: contentOpacity, paddingBottom: insets.bottom + 16 }]}
+        pointerEvents="box-none"
+      >
         <LinearGradient
           colors={['rgba(247, 245, 241, 0)', '#F7F5F1']}
           locations={[0, 0.5]}
@@ -400,14 +406,16 @@ const styles = StyleSheet.create({
     color: colors.text.secondary,
     width: '100%',
   },
+  findNewMatchButton: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   findNewMatchLink: {
     fontSize: 15,
     fontWeight: '600',
     color: colors.text.primary,
     textDecorationLine: 'underline',
-    position: 'absolute',
-    right: 0,
-    top: -20,
   },
   // Bottom Container
   bottomWrapper: {
