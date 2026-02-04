@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Mentor } from '../types/mentor';
 import { colors } from '../theme/colors';
 import { AudioPlayer } from '../components/AudioPlayer';
+import { InfoCard } from '../components/InfoCard';
 
 const samProfileImage = require('../assets/images/sam.png');
 const backgroundImage1 = require('../assets/images/background-image-1.png');
@@ -71,13 +72,6 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
     </View>
   );
 
-  const renderWorkingOn = () => (
-    <View style={styles.card}>
-      <Text style={styles.sectionTitle}>What i'm working on...</Text>
-      <Text style={styles.bodyText}>{mentor.workingOn}</Text>
-    </View>
-  );
-
   const renderTalkAbout = () => (
     <View style={styles.card}>
       <Text style={styles.sectionTitle}>Things we can talk about...</Text>
@@ -94,13 +88,6 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
           </View>
         ))}
       </View>
-    </View>
-  );
-
-  const renderAdvice = () => (
-    <View style={styles.card}>
-      <Text style={styles.sectionTitle}>Advice to my younger self</Text>
-      <Text style={styles.bodyText}>{mentor.adviceToYoungerSelf}</Text>
     </View>
   );
 
@@ -123,13 +110,6 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
           <Text style={styles.spotifyText}>Spotify</Text>
         </View>
       </View>
-    </View>
-  );
-
-  const renderCurrentActivity = () => (
-    <View style={styles.card}>
-      <Text style={styles.sectionTitle}>What i'm up to...</Text>
-      <Text style={styles.bodyText}>{mentor.currentActivity}</Text>
     </View>
   );
 
@@ -200,11 +180,11 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
             uri={mentor.audioIntro.uri}
           />
           {renderSharedTraits()}
-          {renderWorkingOn()}
+          <InfoCard title="What i'm working on..." body={mentor.workingOn} />
           {renderTalkAbout()}
-          {renderAdvice()}
+          <InfoCard title="Advice to my younger self" body={mentor.adviceToYoungerSelf} />
           {renderListeningTo()}
-          {renderCurrentActivity()}
+          <InfoCard title="What i'm up to..." body={mentor.currentActivity} />
           {renderWeekendActivity()}
           {renderFindNewMatch()}
         </Animated.View>
@@ -329,7 +309,6 @@ const styles = StyleSheet.create({
     color: colors.text.primary,
     lineHeight: 22,
   },
-  // Body Text
   bodyText: {
     fontSize: 15,
     color: colors.text.primary,
