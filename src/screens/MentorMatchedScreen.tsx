@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Mentor } from '../types/mentor';
 import { colors } from '../theme/colors';
+import { AudioPlayer } from '../components/AudioPlayer';
+import { InfoCard } from '../components/InfoCard';
 
 const samProfileImage = require('../assets/images/sam.png');
 const backgroundImage1 = require('../assets/images/background-image-1.png');
@@ -37,7 +39,6 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
   onFindNewMatch,
   onBack,
 }) => {
-  const [isPlaying, setIsPlaying] = useState(false);
   const insets = useSafeAreaInsets();
   const contentOpacity = useRef(new Animated.Value(0)).current;
 
@@ -54,40 +55,6 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
     return () => clearTimeout(timer);
   }, []);
 
-  const renderAudioPlayer = () => (
-    <View style={styles.card}>
-      <Text style={styles.sectionTitle}>Why i became a mentor...</Text>
-      <View style={styles.audioPlayer}>
-        <TouchableOpacity
-          style={styles.playButton}
-          onPress={() => setIsPlaying(!isPlaying)}
-        >
-          <Ionicons
-            name={isPlaying ? 'pause' : 'play'}
-            size={20}
-            color={colors.white}
-          />
-        </TouchableOpacity>
-        <View style={styles.waveformContainer}>
-          {/* Simplified waveform visualization */}
-          {Array.from({ length: 40 }).map((_, index) => (
-            <View
-              key={index}
-              style={[
-                styles.waveformBar,
-                {
-                  height: Math.random() * 20 + 5,
-                  backgroundColor: index < 15 ? colors.primary : colors.primaryLight,
-                },
-              ]}
-            />
-          ))}
-        </View>
-        <Text style={styles.audioDuration}>{mentor.audioIntro.duration}</Text>
-      </View>
-    </View>
-  );
-
   const renderSharedTraits = () => (
     <View style={styles.card}>
       <Text style={styles.sectionTitle}>We both...</Text>
@@ -102,13 +69,6 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
           <Text style={styles.traitText}>{trait.text}</Text>
         </View>
       ))}
-    </View>
-  );
-
-  const renderWorkingOn = () => (
-    <View style={styles.card}>
-      <Text style={styles.sectionTitle}>What i'm working on...</Text>
-      <Text style={styles.bodyText}>{mentor.workingOn}</Text>
     </View>
   );
 
@@ -128,13 +88,6 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
           </View>
         ))}
       </View>
-    </View>
-  );
-
-  const renderAdvice = () => (
-    <View style={styles.card}>
-      <Text style={styles.sectionTitle}>Advice to my younger self</Text>
-      <Text style={styles.bodyText}>{mentor.adviceToYoungerSelf}</Text>
     </View>
   );
 
@@ -160,13 +113,6 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
     </View>
   );
 
-  const renderCurrentActivity = () => (
-    <View style={styles.card}>
-      <Text style={styles.sectionTitle}>What i'm up to...</Text>
-      <Text style={styles.bodyText}>{mentor.currentActivity}</Text>
-    </View>
-  );
-
   const renderWeekendActivity = () => (
     <View style={styles.card}>
       <Text style={styles.sectionTitle}>My weekends look like</Text>
@@ -184,7 +130,10 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
     <View style={styles.findNewMatchContainer}>
       <Text style={styles.notRightMatchText}>Not the right match?</Text>
       <Text style={styles.findSomeoneText}>We can find someone new</Text>
-      <TouchableOpacity onPress={onFindNewMatch}>
+      <TouchableOpacity
+        style={styles.findNewMatchButton}
+        onPress={onFindNewMatch}
+      >
         <Text style={styles.findNewMatchLink}>Find new match</Text>
       </TouchableOpacity>
     </View>
@@ -228,20 +177,27 @@ export const MentorMatchedScreen: React.FC<MentorMatchedScreenProps> = ({
 
         {/* Content Sections - fade in after delay */}
         <Animated.View style={{ opacity: contentOpacity }}>
-          {renderAudioPlayer()}
+          <AudioPlayer
+            title="Why i became a mentor..."
+            duration={mentor.audioIntro.duration}
+            uri={mentor.audioIntro.uri}
+          />
           {renderSharedTraits()}
-          {renderWorkingOn()}
+          <InfoCard title="What i'm working on..." body={mentor.workingOn} />
           {renderTalkAbout()}
-          {renderAdvice()}
+          <InfoCard title="Advice to my younger self" body={mentor.adviceToYoungerSelf} />
           {renderListeningTo()}
-          {renderCurrentActivity()}
+          <InfoCard title="What i'm up to..." body={mentor.currentActivity} />
           {renderWeekendActivity()}
           {renderFindNewMatch()}
         </Animated.View>
       </ScrollView>
 
       {/* Bottom Gradient and Continue Button - fade in after delay */}
-      <Animated.View style={[styles.bottomWrapper, { opacity: contentOpacity, paddingBottom: insets.bottom + 16 }]}>
+      <Animated.View
+        style={[styles.bottomWrapper, { opacity: contentOpacity, paddingBottom: insets.bottom + 16 }]}
+        pointerEvents="box-none"
+      >
         <LinearGradient
           colors={['rgba(247, 245, 241, 0)', '#F7F5F1']}
           locations={[0, 0.5]}
@@ -343,36 +299,6 @@ const styles = StyleSheet.create({
     color: colors.text.primary,
     marginBottom: 12,
   },
-  // Audio Player Styles
-  audioPlayer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  playButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  waveformContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 30,
-  },
-  waveformBar: {
-    width: 3,
-    borderRadius: 2,
-    marginRight: 2,
-  },
-  audioDuration: {
-    fontSize: 14,
-    color: colors.text.secondary,
-    marginLeft: 12,
-  },
   // Shared Traits Styles
   traitRow: {
     flexDirection: 'row',
@@ -389,7 +315,6 @@ const styles = StyleSheet.create({
     color: colors.text.primary,
     lineHeight: 22,
   },
-  // Body Text
   bodyText: {
     fontSize: 15,
     color: colors.text.primary,
@@ -481,14 +406,16 @@ const styles = StyleSheet.create({
     color: colors.text.secondary,
     width: '100%',
   },
+  findNewMatchButton: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   findNewMatchLink: {
     fontSize: 15,
     fontWeight: '600',
     color: colors.text.primary,
     textDecorationLine: 'underline',
-    position: 'absolute',
-    right: 0,
-    top: -20,
   },
   // Bottom Container
   bottomWrapper: {
